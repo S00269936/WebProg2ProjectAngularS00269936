@@ -9,6 +9,7 @@ import { UserList } from './features/users/pages/user-list/user-list';
 import { UserForm } from './features/users/components/user-form/user-form';
 import { UserDetails } from './features/users/components/user-details/user-details';
 import { Home } from './features/home/pages/home/home';
+import { Register } from './features/auth/pages/register/register';
 
 export const routes: Routes = [
     //Bikes
@@ -66,6 +67,13 @@ export const routes: Routes = [
   {
     path: 'users/:id/edit',
     component: UserForm
+  },
+  
+  //Auth stuff
+  {
+    path: 'register',
+    component: Register
   }
+
   
 ];
