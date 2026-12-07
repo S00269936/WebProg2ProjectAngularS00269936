@@ -10,6 +10,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { notBlank } from '../../../../shared/validators/not-blank.validators';
+import { passwordMatch } from '../../../../shared/validators/password-match.validator';
 
 @Component({
   selector: 'app-register',
@@ -27,10 +28,11 @@ export class Register {
   saveError = signal<string | null>(null);
 
   registerForm = this.formBuilder.nonNullable.group({
-    name: ['', [Validators.required, Validators.minLength(2), notBlank]],
+    name: ['', [Validators.required, notBlank]],
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
-  });
+    confirmPassword: ['', [Validators.required]] //user must confirm password to ensure they typed correct
+  }, { validators: passwordMatch }); //plugging in the passwordMatch validator to the form group
 
   onSubmit(): void {
     if (this.registerForm.invalid) return;

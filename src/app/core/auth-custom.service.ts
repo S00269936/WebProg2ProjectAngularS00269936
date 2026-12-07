@@ -16,8 +16,9 @@ export class AuthCustomService {
   private http = inject(HttpClient);
 
   
-  addUser(user: RegisterAdminDto): Observable<Admin> {
-    return this.http.post<Admin>(this.apiUrl, user);
+  addUser(admin: RegisterAdminDto): Observable<Admin> {
+    return this.http.post<Admin>(`${this.apiUrl}/register`, admin);
+    //used gpt for this, add user was working fine before however on the 2nd attempt it then gave me a 404 error
   }
 
 }

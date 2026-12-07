@@ -32,6 +32,18 @@
         <mat-error>Password must be at least 6 characters</mat-error>
       }
     </mat-form-field>
+    <!-- Confirm Password Field -->
+    <mat-form-field appearance="outline">
+        <mat-label>Confirm Password</mat-label>
+        <input matInput type="password" formControlName="confirmPassword" />
+        @if (registerForm.controls.confirmPassword.hasError('required')) {
+        <mat-error>Please confirm your password</mat-error>
+        }
+    </mat-form-field>
+    @if (registerForm.hasError('passwordMismatch') && registerForm.controls.confirmPassword.touched) {
+        <!-- validation incase incorrect confirm password is entered -->
+        <p class="validation-error">Passwords do not match</p>
+    }
     <!-- Action Buttons -->
     @if (saveError(); as message) {
       <p role="alert">{{ message }}</p>
