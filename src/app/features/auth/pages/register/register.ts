@@ -2,7 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthCustomService } from '../../../../core/auth-custom.service';
-import { RegisterUserDto } from '../../../../core/models/users';
+import { RegisterAdminDto } from '../../../../core/models/admin';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -35,7 +35,7 @@ export class Register {
   onSubmit(): void {
     if (this.registerForm.invalid) return;
     const { name, email, password } = this.registerForm.getRawValue();
-    const newUser: RegisterUserDto = { name, email, password };
+    const newUser: RegisterAdminDto = { name, email, password };
     this.saving.set(true);
     this.saveError.set(null);
     this.authService.addUser(newUser).subscribe({

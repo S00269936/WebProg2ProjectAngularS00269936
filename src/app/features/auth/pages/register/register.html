@@ -1,1 +1,48 @@
-<p>register works!</p>
+<form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+    <h2>Register Admin Account</h2>
+    <!-- Name Field -->
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" placeholder="Enter your name" />
+      @if (registerForm.controls.name.hasError('blank')) {
+        <mat-error>Name cannot be only spaces</mat-error>
+      } @else if (registerForm.controls.name.hasError('required')) {
+        <mat-error>Name is required</mat-error>
+      } @else if (registerForm.controls.name.hasError('minlength')) {
+        <mat-error>Name must be at least 2 characters</mat-error>
+      }
+    </mat-form-field>
+    <!-- Email Field -->
+    <mat-form-field appearance="outline">
+      <mat-label>Email</mat-label>
+      <input matInput type="email" formControlName="email" placeholder="e.g. user@email.com" autocomplete="email" />
+      @if (registerForm.controls.email.hasError('required')) {
+        <mat-error>Email is required</mat-error>
+      } @else if (registerForm.controls.email.hasError('email')) {
+        <mat-error>Enter a valid email address</mat-error>
+      }
+    </mat-form-field>
+    <!-- Password Field -->
+    <mat-form-field appearance="outline">
+      <mat-label>Password</mat-label>
+      <input matInput type="password" formControlName="password" placeholder="Enter your password" autocomplete="new-password" />
+      @if (registerForm.controls.password.hasError('required')) {
+        <mat-error>Password is required</mat-error>
+      } @else if (registerForm.controls.password.hasError('minlength')) {
+        <mat-error>Password must be at least 6 characters</mat-error>
+      }
+    </mat-form-field>
+    <!-- Action Buttons -->
+    @if (saveError(); as message) {
+      <p role="alert">{{ message }}</p>
+    }
+    <div class="button-group">
+      <button matButton="filled" style="margin-right: 10px;" type="submit" [disabled]="saving() || registerForm.invalid">
+        {{ saving() ? 'Registering...' : 'Register' }}
+        @if (saving()) {
+          <mat-progress-bar mode="buffer" />
+        }
+      </button>
+      <a matButton routerLink="/">Cancel</a>
+    </div>
+  </form>

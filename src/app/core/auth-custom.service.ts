@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { Observable } from 'rxjs';
-import { User, RegisterUserDto } from './models/users';
+import { Admin, RegisterAdminDto } from './models/admin';
 
 
   @Injectable({
@@ -15,8 +15,8 @@ export class AuthCustomService {
   private http = inject(HttpClient);
 
   
-  addUser(user: RegisterUserDto): Observable<User> {
-    return this.http.post<User>(this.apiUrl, user);
+  addUser(user: RegisterAdminDto): Observable<Admin> {
+    return this.http.post<Admin>(this.apiUrl, user);
   }
 
 }

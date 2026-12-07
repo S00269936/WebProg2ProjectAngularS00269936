@@ -1,17 +1,16 @@
-export interface User {
+export interface Admin {
     _id?: string;
     name: string;
     email: string;
   }
   
-  export interface RegisterUserDto {
+  export interface RegisterAdminDto {
     name: string;
     email: string;
     password: string;
   }
   
-  export interface LoginUserDto {
+  export interface LoginAdminDto {
     email: string;
     password: string;
   }
-//copied from lab  
