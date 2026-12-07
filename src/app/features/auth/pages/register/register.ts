@@ -11,11 +11,12 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { notBlank } from '../../../../shared/validators/not-blank.validators';
 import { passwordMatch } from '../../../../shared/validators/password-match.validator';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-register',
   imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatFormFieldModule,
-    MatInputModule, MatCardModule, MatProgressBarModule],
+    MatInputModule, MatCardModule, MatProgressBarModule, MatIconModule],
   templateUrl: './register.html',
   styleUrl: './register.scss',
 })
@@ -26,6 +27,8 @@ export class Register {
   private snackBar = inject(MatSnackBar);
   saving = signal(false);
   saveError = signal<string | null>(null);
+  hidePassword = signal(true);
+  hideConfirmPassword = signal(true);
 
   registerForm = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required, notBlank]],

@@ -22,24 +22,39 @@
         <mat-error>Enter a valid email address</mat-error>
       }
     </mat-form-field>
+    
     <!-- Password Field -->
     <mat-form-field appearance="outline">
       <mat-label>Password</mat-label>
-      <input matInput type="password" formControlName="password" placeholder="Enter your password" autocomplete="new-password" />
+      <input matInput [type]="hidePassword() ? 'password' : 'text'" formControlName="password" autocomplete="new-password" />
+      <button mat-icon-button matSuffix type="button"
+        (click)="hidePassword.set(!hidePassword())"
+        [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'">
+        <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
       @if (registerForm.controls.password.hasError('required')) {
         <mat-error>Password is required</mat-error>
       } @else if (registerForm.controls.password.hasError('minlength')) {
         <mat-error>Password must be at least 6 characters</mat-error>
       }
     </mat-form-field>
+
     <!-- Confirm Password Field -->
     <mat-form-field appearance="outline">
-        <mat-label>Confirm Password</mat-label>
-        <input matInput type="password" formControlName="confirmPassword" />
-        @if (registerForm.controls.confirmPassword.hasError('required')) {
+      <mat-label>Confirm Password</mat-label>
+      <input matInput [type]="hideConfirmPassword() ? 'password' : 'text'" formControlName="confirmPassword" autocomplete="new-password" />
+      <button mat-icon-button matSuffix type="button"
+        (click)="hideConfirmPassword.set(!hideConfirmPassword())"
+        [attr.aria-label]="hideConfirmPassword() ? 'Show password' : 'Hide password'">
+        <mat-icon>{{ hideConfirmPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      @if (registerForm.controls.confirmPassword.hasError('required')) {
         <mat-error>Please confirm your password</mat-error>
-        }
+      }
     </mat-form-field>
+    @if (registerForm.hasError('passwordMismatch') && registerForm.controls.confirmPassword.touched) {
+      <p class="validation-error">Passwords do not match</p>
+    }
     @if (registerForm.hasError('passwordMismatch') && registerForm.controls.confirmPassword.touched) {
         <!-- validation incase incorrect confirm password is entered -->
         <p class="validation-error">Passwords do not match</p>
