@@ -1,24 +1,63 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { LoginAdminDto, RegisterAdminDto, Admin } from './models/admin';
+import { Router } from '@angular/router';
+import { Observable, map, tap } from 'rxjs';
 
-import { Observable } from 'rxjs';
-import { Admin, RegisterAdminDto } from './models/admin';
+interface AuthResponse {
+  token: string;
+  user: Admin;
+}
 
-
-  @Injectable({
+@Injectable({
   providedIn: 'root',
 })
 export class AuthCustomService {
-
   private readonly apiUrl = 'http://localhost:5050/api/v1/auth';
-   // this should be read from an env variable we will leave it for now.
-
   private http = inject(HttpClient);
+  private router = inject(Router);
+  // Private, writable state: only this service can change it
+  private readonly _token = signal<string | null>(null);
+  private readonly _currentUser = signal<Admin | null>(null);
+  // Public, read-only state for components to use
+  readonly currentUser = this._currentUser.asReadonly();
+  readonly isAuthenticated = computed(() => this._token() !== null);
+  private expiryTimer?: ReturnType<typeof setTimeout>;
 
-  
-  addUser(admin: RegisterAdminDto): Observable<Admin> {
-    return this.http.post<Admin>(`${this.apiUrl}/register`, admin);
-    //used gpt for this, add user was working fine before however on the 2nd attempt it then gave me a 404 error
+  get token(): string | null {
+    return this._token();
   }
 
+  addUser(admin: RegisterAdminDto): Observable<Admin> {
+    return this.http.post<Admin>(`${this.apiUrl}/register`, admin);
+  }
+
+  login(adminCredentials: LoginAdminDto): Observable<Admin> {
+    return this.http
+      .post<AuthResponse>(`${this.apiUrl}/login`, adminCredentials)
+      .pipe(
+        tap(res => {
+          this._token.set(res.token);
+          this._currentUser.set(res.user);
+          this.startExpiryTimer(res.token);
+        }),
+        map(res => res.user)
+      );
+  }
+
+  logout(): void {
+    clearTimeout(this.expiryTimer);
+    this._token.set(null);
+    this._currentUser.set(null);
+    this.router.navigate(['/login']);
+  }
+
+  // Reads the payload in the token and sets a timer based on the expiry
+  private startExpiryTimer(token: string): void {
+    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64));
+    const msLeft = payload.exp * 1000 - Date.now();
+    clearTimeout(this.expiryTimer);
+    this.expiryTimer = setTimeout(() => this.logout(), msLeft);
+  }
 }
