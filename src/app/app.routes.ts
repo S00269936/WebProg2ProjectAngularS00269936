@@ -12,70 +12,83 @@ import { Home } from './features/home/pages/home/home';
 import { Register } from './features/auth/pages/register/register';
 import { LoginComponent } from './features/auth/pages/login/login';
 import { LoginRegister } from './features/home/login-register/login-register/login-register';
+import { routeGuardGuard } from './core/auth/route-guard-guard';
 
 export const routes: Routes = [
-    //Bikes
-    {
-        path: '',
-        component: LoginRegister
-    },
-    {
-        path: 'home',
-        component: Home
-    },
-    {
-        path: 'bikes',
-        component: BikeList
-    },
-    {
-        path: 'bikes/new',
-        component: BikeForm
-    },
-    {
-        path: 'bikes/:id/edit',
-        component: BikeForm
-    },
-    {
-        path: 'bikes/:id',
-        component: BikeDetails
-    },
-    //Rentals
-    {
-        path: 'rentals',
-        component: RentalList
-    },
-    {
-        path: 'rentals/new',
-        component: RentalForm
-    },
-    {
-        path: 'rentals/:id',
-        component: RentalDetails
-    },
-    {
-        path: 'rentals/:id/edit',
-        component: RentalForm
-    },
-    //Users
-
-{
+  // Initial welcome page
+  {
+    path: '',
+    component: LoginRegister
+  },
+  {
+    path: 'home',
+    component: Home,
+    canActivate: [routeGuardGuard]
+  },
+  // Bikes
+  {
+    path: 'bikes',
+    component: BikeList,
+    canActivate: [routeGuardGuard]
+  },
+  {
+    path: 'bikes/new',
+    component: BikeForm,
+    canActivate: [routeGuardGuard]
+  },
+  {
+    path: 'bikes/:id/edit',
+    component: BikeForm,
+    canActivate: [routeGuardGuard]
+  },
+  {
+    path: 'bikes/:id',
+    component: BikeDetails,
+    canActivate: [routeGuardGuard]
+  },
+  // Rentals
+  {
+    path: 'rentals',
+    component: RentalList,
+    canActivate: [routeGuardGuard]
+  },
+  {
+    path: 'rentals/new',
+    component: RentalForm,
+    canActivate: [routeGuardGuard]
+  },
+  {
+    path: 'rentals/:id/edit',
+    component: RentalForm,
+    canActivate: [routeGuardGuard]
+  },
+  {
+    path: 'rentals/:id',
+    component: RentalDetails,
+    canActivate: [routeGuardGuard]
+  },
+  // Users
+  {
     path: 'users',
-    component: UserList
+    component: UserList,
+    canActivate: [routeGuardGuard]
   },
   {
     path: 'users/new',
-    component: UserForm
-  },
-  {
-    path: 'users/:id',
-    component: UserDetails
+    component: UserForm,
+    canActivate: [routeGuardGuard]
   },
   {
     path: 'users/:id/edit',
-    component: UserForm
+    component: UserForm,
+    canActivate: [routeGuardGuard]
   },
-  
-  //Auth stuff
+  {
+    path: 'users/:id',
+    component: UserDetails,
+    canActivate: [routeGuardGuard]
+  },
+  // Authentication
   {
     path: 'register',
     component: Register
@@ -84,6 +97,4 @@ export const routes: Routes = [
     path: 'login',
     component: LoginComponent
   }
-
-  
 ];
