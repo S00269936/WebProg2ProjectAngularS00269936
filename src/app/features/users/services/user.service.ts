@@ -1,13 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { User, CreateUserDto } from '../models/user.model';
+import { environment } from '../../../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5050/api/v1/users';
+  private apiUrl = `${environment.apiUri}/users`;
 
   getUsers() {
     return this.http.get<User[]>(this.apiUrl);

@@ -2,13 +2,14 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Bike, CreateBikeDto } from '../models/bike.model';
+import { environment } from '../../../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root',
 })
 export class BikeService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5050/api/v1/bikes';
+  private apiUrl = `${environment.apiUri}/bikes`;
 
   getBikes(): Observable<Bike[]> {
     return this.http.get<Bike[]>(this.apiUrl);

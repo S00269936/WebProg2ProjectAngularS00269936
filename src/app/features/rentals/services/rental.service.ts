@@ -1,14 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Rental, CreateRentalDto } from '../models/rental.model';
+import { environment } from '../../../../environments/environment.development';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RentalService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5050/api/v1/rentals';
-
+  private apiUrl = `${environment.apiUri}/rentals`;
   getRentals() {
     return this.http.get<Rental[]>(this.apiUrl);
   }
