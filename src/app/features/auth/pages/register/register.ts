@@ -48,7 +48,7 @@ export class Register {
         this.snackBar.open(`${newUser.name} registered successfully`, 'Close', { duration: 10000 });
         console.log('User registered successfully');
         this.saving.set(false);
-        this.router.navigate(['/']);
+        this.router.navigate(['/home']); //redirect to home page after successful registration
       },
       error: (err: Error) => {
         this.saveError.set(err.message);

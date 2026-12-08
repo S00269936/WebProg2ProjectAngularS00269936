@@ -49,7 +49,7 @@ export class AuthCustomService {
     clearTimeout(this.expiryTimer);
     this._token.set(null);
     this._currentUser.set(null);
-    this.router.navigate(['/login']);
+    this.router.navigate(['/']);
   }
 
   // Reads the payload in the token and sets a timer based on the expiry

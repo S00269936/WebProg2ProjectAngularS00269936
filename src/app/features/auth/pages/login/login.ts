@@ -40,7 +40,7 @@ export class LoginComponent {
       .login(userCredentials)
       .pipe(finalize(() => this.submitting.set(false)))
       .subscribe({
-        next: () => this.router.navigateByUrl('/'),
+        next: () => this.router.navigate(['/home']), //directs user to normal home comp after successful login 
         error: () => this.openErrorSnackBar('Incorrect email or password')
       });
   }
