@@ -7,6 +7,7 @@ import { switchMap } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
 import { MatAnchor } from '@angular/material/button';
 import { DatePipe } from '@angular/common';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 //displaying bike image with rental
 import { BikeService } from '../../../bikes/services/bike.service';
@@ -28,6 +29,7 @@ export class RentalDetails {
   readonly initial: LoadState<Rental> = {status: 'loading'};
   private bikeService = inject(BikeService);
   bike = signal<Bike | null>(null);
+  private snackBar = inject(MatSnackBar);
 
   state = toSignal(toObservable(this.id).pipe(switchMap((id) => withLoadState(this.rentalService.getRentalById(id))),
     ),
@@ -43,15 +45,20 @@ export class RentalDetails {
 
   deleteRental(rental: Rental): void {
     if (!rental._id) return;
-    if (!confirm(`Delete ${rental.bikeName}?`)) return;
+    if (!confirm('Delete this rental?')) return;
     this.deleting.set(true);
     this.deleteError.set(null);
     this.rentalService.deleteRental(rental._id).subscribe({
-      next: () => this.router.navigate(['/rentals']),
-      error: (err: Error) => {
-        this.deleteError.set(err.message);
+      next: () => {
         this.deleting.set(false);
+        this.snackBar.open('Rental deleted successfully', 'Close', { duration: 5000 });
+        this.router.navigate(['/rentals']);
       },
+      error: (err: Error) => {
+        this.deleting.set(false);
+        this.deleteError.set(err.message);
+        this.snackBar.open(err.message, 'Close', { duration: 5000 });
+      }
     });
   }
   loadBike(bikeId: string): void {

@@ -6,6 +6,7 @@ import { toSignal, toObservable } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
 import { MatAnchor } from '@angular/material/button';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-user-details',
@@ -21,6 +22,7 @@ export class UserDetails {
   private userService = inject(UserService);
   readonly user = signal<User | null>(null);
   readonly initial: LoadState<User> = {status: 'loading'};
+  private snackBar = inject(MatSnackBar);
 
   state = toSignal(toObservable(this.id).pipe(switchMap((id) => withLoadState(this.userService.getUserById(id))),
 ), {initialValue: this.initial});
@@ -34,16 +36,19 @@ ngOnInit(): void {
 deleteUser(user: User): void {
   if (!user._id) return;
   if (!confirm(`Delete ${user.name}?`)) return;
-
   this.deleting.set(true);
   this.deleteError.set(null);
-
   this.userService.deleteUser(user._id).subscribe({
-    next: () => this.router.navigate(['/users']),
-    error: (err: Error) => {
-      this.deleteError.set(err.message);
+    next: () => {
       this.deleting.set(false);
+      this.snackBar.open('User deleted successfully', 'Close', { duration: 5000 });
+      this.router.navigate(['/users']);
     },
+    error: (err: Error) => {
+      this.deleting.set(false);
+      this.deleteError.set(err.message);
+      this.snackBar.open(err.message, 'Close', { duration: 5000 });
+    }
   });
 }
 
