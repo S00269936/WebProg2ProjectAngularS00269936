@@ -12,7 +12,7 @@ import { Home } from './features/home/pages/home/home';
 import { Register } from './features/auth/pages/register/register';
 import { LoginComponent } from './features/auth/pages/login/login';
 import { LoginRegister } from './features/home/login-register/login-register/login-register';
-import { routeGuardGuard } from './core/auth/route-guard-guard';
+import { routeGuardGuard } from './core/guards/route-guard-guard';
 
 export const routes: Routes = [
   // Initial welcome page
