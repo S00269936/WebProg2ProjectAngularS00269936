@@ -1,3 +1,10 @@
-<h1><a routerLink="/">Bike Rental Management</a></h1>
-
-<router-outlet />
+<header class="header">
+    <h1><a routerLink="/home"> Rental Management</a></h1>
+    @if (auth.isAuthenticated()) {
+      <div class="auth-buttons">
+        <span>Welcome, {{ auth.currentUser()?.name }}</span>
+        <button mat-button (click)="auth.logout()">Logout</button>
+      </div>
+    }
+  </header>
+  <router-outlet />
