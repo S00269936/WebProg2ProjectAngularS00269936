@@ -2,12 +2,19 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { LoginAdminDto, RegisterAdminDto, Admin } from './models/admin';
 import { Router } from '@angular/router';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, tap, map, finalize, shareReplay } from 'rxjs';
 import { environment } from '../../environments/environment.development';
 
 interface AuthResponse {
   token: string;
-  user: Admin;
+}
+// What the API puts inside the JWT payload
+interface TokenPayload {
+  sub: string;
+  email: string;
+  name: string;
+  iat: number; // Issued at
+  exp: number; // Expiry time
 }
 
 @Injectable({
@@ -23,7 +30,8 @@ export class AuthCustomService {
   // Public, read-only state for components to use
   readonly currentUser = this._currentUser.asReadonly();
   readonly isAuthenticated = computed(() => this._token() !== null);
-  private expiryTimer?: ReturnType<typeof setTimeout>;
+  private refreshTimer?: ReturnType<typeof setTimeout>; //timer for refreshing the token
+  private refreshInProgress$?: Observable<string>; //observable for the refresh token request
 
   get token(): string | null {
     return this._token();
@@ -33,32 +41,67 @@ export class AuthCustomService {
     return this.http.post<Admin>(`${this.apiUrl}/register`, admin);
   }
 
-  login(adminCredentials: LoginAdminDto): Observable<Admin> {
+  login(adminCredentials: LoginAdminDto): Observable<void> {
     return this.http
-      .post<AuthResponse>(`${this.apiUrl}/login`, adminCredentials)
+      .post<AuthResponse>(`${this.apiUrl}/login`, adminCredentials, { withCredentials: true })
       .pipe(
-        tap(res => {
-          this._token.set(res.token);
-          this._currentUser.set(res.user);
-          this.startExpiryTimer(res.token);
-        }),
-        map(res => res.user)
+        tap(res => this.setSession(res)),
+        map(res => undefined)
       );
   }
 
   logout(): void {
-    clearTimeout(this.expiryTimer);
-    this._token.set(null);
-    this._currentUser.set(null);
+    this.http
+      .post(`${this.apiUrl}/logout`, {}, { withCredentials: true })
+      .subscribe({ error: () => { } });
+    this.clearSession();
     this.router.navigate(['/']);
   }
 
-  // Reads the payload in the token and sets a timer based on the expiry
-  private startExpiryTimer(token: string): void {
-    const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const payload = JSON.parse(atob(base64));
+  // Swap the refresh-token cookie for a new access token.
+  // Returns the new access token so the interceptor can retry the failed request.
+  refresh(): Observable<string> {
+    if (!this.refreshInProgress$) {
+      this.refreshInProgress$ = this.http
+        .post<AuthResponse>(`${this.apiUrl}/refresh`, {}, { withCredentials: true })
+        .pipe(
+          tap(res => this.setSession(res)),
+          map(res => res.token),
+          finalize(() => (this.refreshInProgress$ = undefined)),
+          shareReplay(1)
+        );
+    }
+    return this.refreshInProgress$;
+  }
+
+  private scheduleRefresh(payload: TokenPayload): void {
     const msLeft = payload.exp * 1000 - Date.now();
-    clearTimeout(this.expiryTimer);
-    this.expiryTimer = setTimeout(() => this.logout(), msLeft);
+    const refreshIn = Math.max(msLeft - 30_000, 0); // 30 seconds early
+    clearTimeout(this.refreshTimer);
+    this.refreshTimer = setTimeout(() => {
+        this.refresh().subscribe({ error: () => this.logout() });
+    }, refreshIn);
+}
+
+    private decodeToken(token: string): TokenPayload {
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(base64)) as TokenPayload;
+  }
+
+    private setSession(res: AuthResponse): void {
+      this._token.set(res.token);
+      const payload = this.decodeToken(res.token);
+      this._currentUser.set({
+          _id: payload.sub,
+          name: payload.name,
+          email: payload.email
+      });
+      this.scheduleRefresh(payload);
+  }
+
+    private clearSession(): void {
+      clearTimeout(this.refreshTimer);
+      this._token.set(null);
+      this._currentUser.set(null);
   }
 }
